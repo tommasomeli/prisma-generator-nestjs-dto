@@ -114,10 +114,29 @@ describe('Zod mode: Create / Update / Entity schemas', () => {
                 ]
             }
         ]);
-        expect(content).toContain("slug: z.string().regex(/^[a-z-]+$/, { error: 'slug' }).min(1).readonly(),");
+        expect(content).not.toMatch(/\bslug:/);
         expect(content).toContain('title: z.string().nullish(),');
         expect(content).toContain("status: z.literal(['draft', 'live']),");
         expect(content).toContain('body: z.string().min(1).nullish()');
+    });
+
+    it('keeps @DtoReadOnly fields out of Create and Update, readonly in the entity', async () => {
+        const models: Models = [
+            {
+                name: 'Post',
+                fields: [
+                    { name: 'id', type: 'Int', isId: true },
+                    { name: 'reviewNote', type: 'String', isRequired: false, documentation: '@DtoReadOnly' },
+                    { name: 'title', type: 'String' }
+                ]
+            }
+        ];
+        const update = await render(UpdateZodGenerator, models);
+        expect(update.content).not.toMatch(/\breviewNote:/);
+        expect(update.content).toMatch(/\bid:/);
+        expect(update.content).toMatch(/\btitle:/);
+        const entity = await render(EntityZodGenerator, models);
+        expect(entity.content).toMatch(/reviewNote: z\.string\(\)\.readonly\(\)/);
     });
 
     it('supports the expression and none message strategies', async () => {

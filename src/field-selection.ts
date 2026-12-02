@@ -4,6 +4,7 @@ import {
     DTO_CREATE_REQUIRED,
     DTO_CREATED_AT,
     DTO_HIDDEN,
+    DTO_READ_ONLY,
     DTO_UPDATE_HIDDEN,
     DTO_UPDATE_OPTIONAL,
     DTO_UPDATE_REQUIRED,
@@ -19,7 +20,7 @@ const isRelationScalar = (model: Model, field: Field): boolean => model.fields.s
 /**
  * Fields of the Create DTO/schema, cloned with `isRequired` / `isNullable` adjusted for
  * `@DtoCreateOptional` / `@DtoCreateRequired`. Drops ids, `@updatedAt`, `@createdAt`,
- * relation foreign keys and `@DtoHidden` / `@DtoCreateHidden` fields.
+ * relation foreign keys and `@DtoHidden` / `@DtoCreateHidden` / `@DtoReadOnly` fields.
  *
  * @param model Source model.
  * @return Processed field clones.
@@ -27,7 +28,7 @@ const isRelationScalar = (model: Model, field: Field): boolean => model.fields.s
 export function selectCreateFields(model: Model): Field[] {
     return model.fields
         .filter((field) => {
-            if (has(field, DTO_HIDDEN) || has(field, DTO_CREATE_HIDDEN) || has(field, DTO_CREATED_AT)) return false;
+            if (has(field, DTO_HIDDEN) || has(field, DTO_CREATE_HIDDEN) || has(field, DTO_READ_ONLY) || has(field, DTO_CREATED_AT)) return false;
             if (isRelationScalar(model, field)) return false;
             return !field.isId && !field.isUpdatedAt;
         })
@@ -45,7 +46,7 @@ export function selectCreateFields(model: Model): Field[] {
 /**
  * Fields of the Update DTO/schema: the id stays required, everything else becomes optional
  * unless `@DtoUpdateRequired`. Drops `@updatedAt`, `@createdAt`, relation foreign keys and
- * `@DtoHidden` / `@DtoUpdateHidden` fields.
+ * `@DtoHidden` / `@DtoUpdateHidden` / `@DtoReadOnly` fields (the id stays).
  *
  * @param model Source model.
  * @return Processed field clones.
@@ -56,7 +57,7 @@ export function selectUpdateFields(model: Model): Field[] {
             if (has(field, DTO_HIDDEN) || has(field, DTO_UPDATE_HIDDEN) || has(field, DTO_CREATED_AT)) return false;
             if (isRelationScalar(model, field)) return false;
             if (field.isId) return true;
-            return !field.isUpdatedAt;
+            return !field.isUpdatedAt && !has(field, DTO_READ_ONLY);
         })
         .map((f) => {
             const field = { ...f, annotations: [...f.annotations] };

@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-02
+
+### Fixed
+
+- `@DtoReadOnly` fields are left out of the Create and Update DTOs and schemas, in class and Zod mode, as the annotation table states. Before, Zod mode kept them in `Create<Model>Schema` and `Update<Model>Schema` with `.readonly()`, which accepts the value, so a write route stored it. The entity keeps the field, `readonly` in class mode and `.readonly()` in Zod mode.
+
 ## [0.3.2] - 2026-11-12
 
 ### Fixed

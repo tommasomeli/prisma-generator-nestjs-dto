@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { DateTimeSchema } from '../scalars';
-import { MediaFormatsSchema } from '../../../fixtures/real-world/shared/media-formats';
 
 export const CreateMediaSchema = z.object({
     deletedAt: DateTimeSchema.nullish(),
@@ -11,9 +10,7 @@ export const CreateMediaSchema = z.object({
     hidden: z.boolean().nullable().default(false),
     path: z.union([z.int(), z.looseObject({ id: z.int().optional() })]).nullish(),
     parent: z.union([z.int(), z.looseObject({ id: z.int().optional() })]).nullish(),
-    children: z.array(z.union([z.int(), z.looseObject({ id: z.int().optional() })])).nullish(),
-    formats: MediaFormatsSchema.readonly().nullish(),
-    mimeType: z.string().readonly().nullish()
+    children: z.array(z.union([z.int(), z.looseObject({ id: z.int().optional() })])).nullish()
 }).meta({ id: 'CreateMedia' });
 
 /** Payload / form values accepted by `CreateMediaSchema` (fields with defaults stay optional). */

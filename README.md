@@ -379,13 +379,13 @@ Which fields appear in each schema, and whether they are optional / nullable, mi
 | Schema | Fields | Optional | Nullable |
 | ------ | ------ | -------- | -------- |
 | `<Model>Schema` | all but `@DtoHidden` / `@DtoEntityHidden` / `@DtoApiHidden` | not required, or list | optional column, or list |
-| `Create<Model>Schema` | drops ids, `@updatedAt`, `@createdAt`, relation foreign keys, `@DtoHidden`, `@DtoCreateHidden` | not required, list, has a Prisma default, `@DtoCreateOptional`, `@IsOptional` | as above, plus `@DtoCreateOptional` / `@IsOptional` |
+| `Create<Model>Schema` | drops ids, `@updatedAt`, `@createdAt`, relation foreign keys, `@DtoHidden`, `@DtoCreateHidden`, `@DtoReadOnly` | not required, list, has a Prisma default, `@DtoCreateOptional`, `@IsOptional` | as above, plus `@DtoCreateOptional` / `@IsOptional` |
 | `Update<Model>Schema` | like Create but keeps the id (required) and drops `@DtoUpdateHidden` | everything except the id (and `@DtoUpdateRequired`) | as above, plus `@DtoUpdateOptional` / `@IsOptional` |
 
 - **Defaults**: literal Prisma defaults (`@default(false)`, enum values, numbers, strings, `[]`, JSON) become `.default(...)` in the Create schema only. Function defaults (`now()`, `uuid()`, `autoincrement()`, ...) just make the field optional. The Update schema never applies defaults, so a partial update cannot silently reset a column. Class mode follows the same rules: fields with a Prisma default are optional in `Create*Dto` (literal defaults become property initializers and Swagger `default`s) and `Update*Dto` carries no defaults.
 - **Non-empty strings**: required, non-nullable `String` fields get `.min(1)` in Create/Update, mirroring the `@IsNotEmpty()` that class mode adds.
 - **`@db.VarChar(n)` / `@db.Char(n)`**: `.max(n)` in Create/Update, unless an annotation already sets a max length.
-- **`@DtoReadOnly`**: `.readonly()` (OpenAPI `readOnly: true`), in every schema, like the `readonly` modifier of class mode.
+- **`@DtoReadOnly`**: left out of `Create<Model>Schema` and `Update<Model>Schema`, so no write route accepts it; `.readonly()` (OpenAPI `readOnly: true`) in the entity schema, like the `readonly` modifier of class mode.
 - **`@ignore`d fields** read through `schemaDir` are included exactly as in class mode.
 - **Relations**: entity schemas reference the related entity schema through a getter (`get avatar() { return MediaSchema.nullish(); }`) with an explicit return type, so recursive and cross-file cycles work with both TypeScript inference and `z.toJSONSchema`. Create/Update schemas accept the related primary key or an object with an optional primary key (`5`, `{ id: 5 }`, extra keys pass through for nested writes). Class mode types these as the related entity but never validates them; this keeps the payloads that worked before while staying non-recursive.
 - **Enums**: `z.enum([...])` in `enums/`, plus `UserRole` as both value (`UserRole.admin`) and type.

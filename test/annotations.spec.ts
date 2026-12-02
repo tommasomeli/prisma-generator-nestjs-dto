@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import CreateDtoGenerator from '../src/generators/create-dto-generator';
 import EntityDtoGenerator from '../src/generators/entity-generator';
+import UpdateDtoGenerator from '../src/generators/update-dto-generator';
 import { buildOptions } from './helpers/build-options';
 
 describe('Annotations integration', () => {
@@ -57,5 +59,22 @@ describe('Annotations integration', () => {
         );
         const [file] = await gen.generate();
         expect(file.content).toMatch(/readonly\s+createdAt!?:/);
+    });
+    it('@DtoReadOnly keeps the field out of the Create and Update DTOs', async () => {
+        const models = [
+            {
+                name: 'Audit',
+                fields: [
+                    { name: 'id', type: 'Int', isId: true },
+                    { name: 'note', type: 'String', isRequired: false, documentation: '@DtoReadOnly' },
+                    { name: 'title', type: 'String', isRequired: true }
+                ]
+            }
+        ];
+        for (const Generator of [CreateDtoGenerator, UpdateDtoGenerator]) {
+            const [file] = await new Generator(buildOptions({ models })).generate();
+            expect(file.content).not.toMatch(/\bnote\b/);
+            expect(file.content).toMatch(/\btitle\b/);
+        }
     });
 });
