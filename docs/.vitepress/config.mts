@@ -8,7 +8,7 @@ export default defineConfig({
     // Served from GitHub Pages under the repository name.
     base: '/prisma-generator-nestjs-dto/',
     cleanUrls: true,
-    lastUpdated: true,
+    lastUpdated: false,
     // Internal design notes stay in the repository, out of the site.
     srcExclude: ['prisma-8-plan.md'],
     themeConfig: {
