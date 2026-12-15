@@ -1,7 +1,7 @@
 import { Role } from '../enums';
 import { Post } from '../post';
 import { ApiProperty } from '@nestjs/swagger';
-import { IsNotEmpty, IsInt, IsOptional, IsString, IsArray, ValidateNested, IsDateString } from 'class-validator';
+import { IsNotEmpty, IsInt, IsOptional, IsString, IsEnum, IsArray, ValidateNested, IsDateString } from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class UpdateUserDto {
@@ -24,7 +24,7 @@ export class UpdateUserDto {
 
 	@ApiProperty({ enum: Role, enumName: 'Role', required: false })
 	@IsOptional()
-	@IsNotEmpty()
+	@IsEnum(Role)
 	 role?: Role;
 
 	@ApiProperty({ type: 'string', required: false, nullable: true })

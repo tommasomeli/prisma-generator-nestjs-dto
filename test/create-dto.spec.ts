@@ -79,7 +79,7 @@ describe('CreateDtoGenerator', () => {
         );
         const [file] = await gen.generate();
         expect(file.content).toMatch(/email!:/);
-        expect(file.content).toMatch(/required: false, default: 'USER' }\)\s*@IsOptional\(\)\s*@IsNotEmpty\(\)\s*role\?: Role = 'USER';/);
+        expect(file.content).toMatch(/required: false, default: 'USER' }\)\s*@IsOptional\(\)\s*@IsEnum\(Role\)\s*role\?: Role = 'USER';/);
         expect(file.content).toMatch(/required: false, format: 'date-time' }\)\s*@IsOptional\(\)[\s\S]*joinedAt\?: Date;/);
         expect(file.content).toMatch(/required: true, default: 'free' }\)\s*@IsNotEmpty\(\)[\s\S]*plan\?: string = 'free';/);
     });

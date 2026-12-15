@@ -36,13 +36,18 @@ const EMPTY_REJECTING_TYPES = new Set(['Int', 'Float', 'Boolean', 'DateTime', 'J
 
 /**
  * `@IsNotEmpty()` for non-nullable fields. On optional fields `@IsOptional()` skips null and undefined,
- * so it only adds the `''` check, which lists, nested objects and the types above already make.
+ * so it only adds the `''` check, which lists, nested objects, enums and the types above already make.
  */
 function needsIsNotEmpty(field: Field): boolean {
     if (field.isNullable) return false;
     const optional = field.isList || !field.isRequired;
     if (!optional) return true;
-    return !(field.isList || field.kind === 'object' || (field.kind === 'scalar' && EMPTY_REJECTING_TYPES.has(field.type)));
+    return !(field.isList || field.kind === 'object' || field.kind === 'enum' || (field.kind === 'scalar' && EMPTY_REJECTING_TYPES.has(field.type)));
+}
+
+/** True when a `///` annotation on the field is emitted through `extraValidators`, which then replaces the built-in decorator. */
+function hasUserValidator(field: Field, name: string, extraValidators: ImportType[]): boolean {
+    return field.annotations.some((a) => a.name === name) && extraValidators.some((v) => v.alias === name || (v.destruct?.includes(name) ?? false));
 }
 
 export abstract class BaseGenerator {
@@ -519,6 +524,7 @@ export abstract class BaseGenerator {
                         addValidator('IsObject');
                         break;
                 }
+                if (field.kind === 'enum' && !hasUserValidator(field, 'IsEnum', this.config.extraValidators)) addValidator('IsEnum');
                 if (field.kind === 'object') {
                     addValidator('ValidateNested');
                     addImport({ from: 'class-transformer', destruct: ['Type'] });
@@ -751,6 +757,7 @@ export abstract class BaseGenerator {
                             decorators.push(field.isList ? '@IsObject({ each: true })' : '@IsObject()');
                             break;
                     }
+                    if (field.kind === 'enum' && !hasUserValidator(field, 'IsEnum', this.config.extraValidators)) decorators.push(field.isList ? `@IsEnum(${field.type}, { each: true })` : `@IsEnum(${field.type})`);
                     if (field.kind === 'object') {
                         decorators.push(field.isList ? '@ValidateNested({ each: true })' : '@ValidateNested()');
                         decorators.push(`@Type(() => ${field.type})`);

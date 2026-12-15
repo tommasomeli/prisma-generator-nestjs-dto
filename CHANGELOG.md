@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+## [0.3.6] - 2026-12-15
+
+### Added
+
+- Class mode: enum fields get `@IsEnum(<Enum>)` (`{ each: true }` on lists), so a value outside the enum fails validation. On optional enum fields it replaces `@IsNotEmpty()`.
+
+### Fixed
+
+- `examples/blog` generates with Prisma 7: the datasource has no `url`.
+
 ## [0.3.5] - 2026-12-15
 
 ### Changed
