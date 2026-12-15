@@ -43,7 +43,7 @@ Exit codes: `0` ok, `1` failure (a missing `contract.json` suggests running `pri
 
 ## Config file
 
-There is no generator block, so every option comes from the config file, in the same [`GeneratorConfigFile`](/reference/config-file) format used with `configFile` (`outputType`, `outputStructure`, `extraScalars`, `extraGenerators`, `emitManifest`, ...). CLI flags win over the file.
+There is no generator block, so every option comes from the config file, in the same [`GeneratorConfigFile`](/reference/configuration#config-file) format used with `configFile` (`outputType`, `outputStructure`, `extraScalars`, `extraGenerators`, `emitManifest`, ...). CLI flags win over the file.
 
 ```ts
 // nestjs-dto.config.ts
@@ -74,7 +74,7 @@ Keep writing `///` comments in `contract.prisma`. The generator re-reads the PSL
 | Enums       | local files in `<output>/enums/<name>.enum.ts`                            | No `@prisma/client`; numeric members (`Low = 0`) are supported; defaults render as members (`Role.USER`). Zod mode emits `z.enum({...})` for numeric enums. Native Postgres enums (`pg/enum@1`, as written by `prisma contract infer` or from Prisma 7 schemas) are read from the contract's storage value sets. |
 | Native types | `VarChar(255)` -> `@MaxLength(255)`, `Uuid` -> `@IsUUID`, ...            | Only PostgreSQL is covered by tests; SQLite and MongoDB codec tables are empty for now. |
 
-All of the scalar defaults can be overridden through [`extraScalars`](/reference/extra-features#extrascalars-per-scalar-overrides) (including `typeOnly: true` for `import type`, and `format: ''` to drop the Swagger format). `emitManifest` inlines the `ModelName` union instead of importing `Prisma.ModelName`.
+All of the scalar defaults can be overridden through [`extraScalars`](/reference/extending#extrascalars-per-scalar-overrides) (including `typeOnly: true` for `import type`, and `format: ''` to drop the Swagger format). `emitManifest` inlines the `ModelName` union instead of importing `Prisma.ModelName`.
 
 **Value objects.** A Prisma 8 `type` block is emitted as its own entity plus `Create<Type>Dto` / `Update<Type>Dto` under `<output>/<type>/`. Parent fields reference it with `@ValidateNested()` and `@Type(() => ...)`: the entity type in the entity, `Create<Type>Dto` in Create DTOs, `Update<Type>Dto` in Update DTOs. Value objects are not part of the manifest `ModelName` union.
 

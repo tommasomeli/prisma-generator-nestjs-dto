@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- Docs: `classValidator`, `swaggerDocs` and `reExport` default to `"false"`; the configuration table listed `"true"`. The README quickstart sets all three.
+
 ## [0.3.4] - 2026-12-15
 
 ### Changed

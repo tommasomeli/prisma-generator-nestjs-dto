@@ -1,10 +1,20 @@
-# Extra features
+# Extending the output
 
-The `extra*` config fields share the same [declaration syntax](#declaration-syntax); they differ in **how the generator wires them in**.
+The `extra*` config fields bind your own decorators, validators, imports, scalars and sub-generators to the generated DTOs. They share one declaration syntax and differ in **how the generator wires them in**.
+
+## Declaration syntax
+
+| Form                      | Where           | Type-safety | Example                                                               |
+| ------------------------- | --------------- | ----------- | --------------------------------------------------------------------- |
+| Inline `Name:path`        | `schema.prisma` | none        | `extraValidators = "IsUnique,IsStrongPassword:src/common/validators"` |
+| `ImportDescriptor` object | `configFile`    | shape only  | `{ from: 'src/common/decorators', names: ['Trim'] }`                  |
+| `from()` helpers          | `configFile`    | full        | `from(() => import('src/common/decorators'), ['Trim'])`               |
+
+Inline groups: `Foo,Bar:path` (named), `* as X:path` (namespace), `default as X:path` (default); join multiple with `|`. The closure form `from(() => import('path'), names)` validates both the path and the named exports at compile time (the closure is never invoked at runtime, so module side effects never fire).
 
 ## `extraValidators` / `extraDecorators`: annotation-driven decorators
 
-Bind any `@Annotation` placed on a `///` comment to a symbol imported from a user module. Same lookup, different intent: `extraValidators` for `class-validator` rules, `extraDecorators` for everything else (Swagger, `class-transformer`, custom NestJS metadata, ...). Pick the one that matches the override module (see [Override of built-in imports](/reference/extra-features#override-of-built-in-imports)).
+Bind any `@Annotation` placed on a `///` comment to a symbol imported from a user module. Same lookup, different intent: `extraValidators` for `class-validator` rules, `extraDecorators` for everything else (Swagger, `class-transformer`, custom NestJS metadata, ...). Pick the one that matches the override module (see [Override of built-in imports](/reference/extending#override-of-built-in-imports)).
 
 ```ts
 extraValidators: from(() => import('src/common/validators'), ['IsUnique', 'IsStrongPassword']),
@@ -52,7 +62,7 @@ extraGenerators: from('./generators/audit-generator.ts', ['AuditGenerator'])
 
 ## `extraScalars`: per-scalar overrides
 
-Reroute a Prisma scalar to your own TS type, with optional Swagger metadata and an automatically-emitted import. Only available from a [`configFile`](/reference/config-file) (the schema block cannot express nested objects).
+Reroute a Prisma scalar to your own TS type, with optional Swagger metadata and an automatically-emitted import. Only available from a [`configFile`](/reference/configuration#config-file) (the schema block cannot express nested objects).
 
 ```ts
 extraScalars: {
@@ -95,13 +105,3 @@ A descriptor exporting a name that collides with a symbol the generator would no
 // example: permissive IsBoolean that also accepts "true" / 1 from query strings
 extraValidators: from(() => import('src/common/validators'), ['IsBoolean'])
 ```
-
-## Declaration syntax
-
-| Form                      | Where           | Type-safety | Example                                                               |
-| ------------------------- | --------------- | ----------- | --------------------------------------------------------------------- |
-| Inline `Name:path`        | `schema.prisma` | none        | `extraValidators = "IsUnique,IsStrongPassword:src/common/validators"` |
-| `ImportDescriptor` object | `configFile`    | shape only  | `{ from: 'src/common/decorators', names: ['Trim'] }`                  |
-| `from()` helpers          | `configFile`    | full        | `from(() => import('src/common/decorators'), ['Trim'])`               |
-
-Inline groups: `Foo,Bar:path` (named), `* as X:path` (namespace), `default as X:path` (default); join multiple with `|`. The closure form `from(() => import('path'), names)` validates both the path and the named exports at compile time (the closure is never invoked at runtime, so module side effects never fire).

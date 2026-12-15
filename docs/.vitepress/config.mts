@@ -32,9 +32,7 @@ export default defineConfig({
                 items: [
                     { text: 'Configuration', link: '/reference/configuration' },
                     { text: 'Annotations', link: '/reference/annotations' },
-                    { text: 'Extra features', link: '/reference/extra-features' },
-                    { text: 'External config file', link: '/reference/config-file' },
-                    { text: 'Manifest output', link: '/reference/manifest' }
+                    { text: 'Extending the output', link: '/reference/extending' }
                 ]
             },
             { text: 'Comparison', link: '/comparison' }

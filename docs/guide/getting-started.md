@@ -41,3 +41,53 @@ src/generated/nestjs-dto/
     index.ts
   index.ts
 ```
+
+## What you get
+
+From this model:
+
+```prisma
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  /// @MaxLength(120)
+  name         String
+  /// @DtoHidden
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
+```
+
+`create-user.dto.ts` leaves out the id and the hidden field, and makes the field with a default optional:
+
+```ts
+import { ApiProperty } from "@nestjs/swagger";
+import {
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  IsOptional,
+  IsDateString,
+} from "class-validator";
+
+export class CreateUserDto {
+  @ApiProperty({ type: "string", required: true })
+  @IsNotEmpty()
+  @IsString()
+  email!: string;
+
+  @ApiProperty({ type: "string", required: true })
+  @IsNotEmpty()
+  @IsString()
+  @MaxLength(120)
+  name!: string;
+
+  @ApiProperty({ type: () => Date, required: false, format: "date-time" })
+  @IsOptional()
+  @IsNotEmpty()
+  @IsDateString()
+  createdAt?: Date;
+}
+```
+
+Next: the [annotations](/reference/annotations) that shape each DTO, the [configuration](/reference/configuration) options, or [Zod mode](/guide/zod) for framework-free schemas.

@@ -36,9 +36,7 @@ Full documentation: **[tommasomeli.github.io/prisma-generator-nestjs-dto](https:
 - [Plugin system](https://tommasomeli.github.io/prisma-generator-nestjs-dto/guide/plugins)
 - [Configuration](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/configuration)
 - [Annotations](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/annotations)
-- [Extra features](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/extra-features)
-- [External config file](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/config-file)
-- [Manifest output](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/manifest)
+- [Extending the output](https://tommasomeli.github.io/prisma-generator-nestjs-dto/reference/extending)
 - [Comparison](https://tommasomeli.github.io/prisma-generator-nestjs-dto/comparison)
 
 ## Install
@@ -55,8 +53,11 @@ Peers (all optional): `@prisma/generator-helper >= 5` (Prisma 5-7), `@prisma/orm
 
 ```prisma
 generator nestjsDto {
-  provider = "prisma-generator-nestjs-dto"
-  output   = "../src/generated/nestjs-dto"
+  provider       = "prisma-generator-nestjs-dto"
+  output         = "../src/generated/nestjs-dto"
+  classValidator = "true"
+  swaggerDocs    = "true"
+  reExport       = "true"
 }
 ```
 
