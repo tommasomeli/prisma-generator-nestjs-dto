@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-12-15
+
+### Changed
+
+- Documentation moved to a site at https://tommasomeli.github.io/prisma-generator-nestjs-dto/; the README keeps install, quickstart and links.
+- The generator is listed in the Prisma community generators.
+- Dev dependencies: vitest 5.1, prettier 3.10, `@prisma/orm-framework` 8.0.0-rc.28.
+
 ## [0.3.3] - 2026-12-02
 
 ### Fixed

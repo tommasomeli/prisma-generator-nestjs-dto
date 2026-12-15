@@ -8,3 +8,5 @@ dist
 *.tgz
 coverage
 test/.output
+docs/.vitepress/dist
+docs/.vitepress/cache

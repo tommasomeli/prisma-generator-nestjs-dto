@@ -1,6 +1,6 @@
 {
     "name": "@tommasomeli/prisma-generator-nestjs-dto",
-    "version": "0.3.3",
+    "version": "0.3.4",
     "description": "A pluggable Prisma generator (Prisma 5-7 and Prisma ORM 8 contracts) that produces NestJS DTOs (Create/Update/Entity) with Swagger metadata and class-validator decorators, or framework-free Zod 4 schemas. Bring your own annotations and custom sub-generators.",
     "keywords": [
         "prisma",
@@ -21,7 +21,7 @@
     ],
     "license": "MIT",
     "author": "tommasomeli",
-    "homepage": "https://github.com/tommasomeli/prisma-generator-nestjs-dto#readme",
+    "homepage": "https://tommasomeli.github.io/prisma-generator-nestjs-dto/",
     "repository": {
         "type": "git",
         "url": "git+https://github.com/tommasomeli/prisma-generator-nestjs-dto.git"
@@ -60,7 +60,10 @@
         "format": "prettier --write .",
         "prepare": "npm run build",
         "prepublishOnly": "npm run build",
-        "pack-package": "npm pack"
+        "pack-package": "npm pack",
+        "docs:dev": "vitepress dev docs",
+        "docs:build": "vitepress build docs",
+        "docs:preview": "vitepress preview docs"
     },
     "publishConfig": {
         "access": "public"
@@ -94,17 +97,18 @@
     },
     "devDependencies": {
         "@prisma/generator-helper": "7.10.1",
-        "@prisma/orm-framework": "8.0.0-rc.18",
+        "@prisma/orm-framework": "8.0.0-rc.28",
         "@types/node": "^22.13.1",
         "@typescript-eslint/eslint-plugin": "^6.21.0",
         "@typescript-eslint/parser": "^6.21.0",
-        "@vitest/coverage-v8": "^5.0.5",
+        "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^8.57.0",
-        "prettier": "^3.9.10",
+        "prettier": "^3.10.3",
         "prisma": "7.10.1",
         "tsup": "^9.0.0",
         "typescript": "6.0.3",
-        "vitest": "^5.0.5",
+        "vitepress": "^1.6.4",
+        "vitest": "^5.1.2",
         "zod": "^4.6.7"
     }
 }
