@@ -1,6 +1,6 @@
 # Prisma ORM 8
 
-Prisma ORM 8 (developed as "Prisma Next"; release candidate today, GA expected in October 2026) has no `prisma generate`, no `generator` block, no DMMF and no `@prisma/client`. The generator therefore reads the `contract.json` that `prisma contract emit` writes, through the same `prisma-generator-nestjs-dto` binary. Prisma 5-7 projects are unaffected: with no arguments the binary is still the Prisma generator described above.
+Prisma ORM 8 (developed as "Prisma Next") has no `prisma generate`, no `generator` block, no DMMF and no `@prisma/client`. The generator therefore reads the `contract.json` that `prisma contract emit` writes, through the same `prisma-generator-nestjs-dto` binary. Prisma 5-7 projects are unaffected: with no arguments the binary is still the Prisma generator of the [Quickstart](/guide/getting-started#quickstart).
 
 > Prisma 8 itself needs a recent Node (`^22.18 || ^24.11 || >=26`). The generator's runtime still targets Node 18+.
 

@@ -12,3 +12,4 @@ minimumReleaseAgeExclude:
   - '@prisma/generator@7.10.1'
   - '@prisma/get-platform@7.10.1'
   - prisma@7.10.1
+  - vite@8.4.3
