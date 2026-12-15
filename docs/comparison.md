@@ -5,6 +5,8 @@ How this generator stacks up against the other NestJS-oriented DTO generators in
 |                                                              | this | other Prisma NestJS DTO generators |
 | ------------------------------------------------------------ | ---- | ---------------------------------- |
 | Create / Update / Entity DTOs                                | yes  | yes                                |
+| Prisma 5, 6 and 7 (`generator` block)                        | yes  | partial                            |
+| Prisma ORM 8 (`contract.json`)                               | yes  | no                                 |
 | Swagger / `class-validator` decorators                       | yes  | yes                                |
 | Annotations for hide / readonly / optional / type override   | yes  | partial                            |
 | Pluggable sub-generators (`extraGenerators`)                 | yes  | no                                 |

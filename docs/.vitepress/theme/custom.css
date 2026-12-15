@@ -1,0 +1,7 @@
+/* The home hero has no image, so its text uses the full content width. */
+.VPHero .main,
+.VPHero .name,
+.VPHero .text,
+.VPHero .tagline {
+    max-width: none;
+}
