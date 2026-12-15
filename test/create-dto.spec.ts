@@ -83,4 +83,24 @@ describe('CreateDtoGenerator', () => {
         expect(file.content).toMatch(/required: false, format: 'date-time' }\)\s*@IsOptional\(\)[\s\S]*joinedAt\?: Date;/);
         expect(file.content).toMatch(/required: true, default: 'free' }\)\s*@IsNotEmpty\(\)[\s\S]*plan\?: string = 'free';/);
     });
+
+    it('keeps @IsNotEmpty on optional strings only, where it rejects an empty string', async () => {
+        const gen = new CreateDtoGenerator(
+            buildOptions({
+                models: [
+                    {
+                        name: 'Event',
+                        fields: [
+                            { name: 'id', type: 'Int', isId: true },
+                            { name: 'note', type: 'String', hasDefaultValue: true, default: 'draft' },
+                            { name: 'startsAt', type: 'DateTime', hasDefaultValue: true, default: { name: 'now', args: [] } }
+                        ]
+                    }
+                ]
+            })
+        );
+        const [file] = await gen.generate();
+        expect(file.content).toMatch(/@IsOptional\(\)\s*@IsNotEmpty\(\)\s*@IsString\(\)\s*note\?/);
+        expect(file.content).toMatch(/@IsOptional\(\)\s*@IsDateString\(\)\s*startsAt\?/);
+    });
 });

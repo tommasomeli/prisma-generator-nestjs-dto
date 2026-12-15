@@ -31,6 +31,20 @@ import { Utility } from './utility';
  * Subclasses normally only override `generate()` and rely on `getTemplate()` to
  * render the class body (imports, decorators, validators, field declarations).
  */
+/** Types whose class-validator check already rejects `''`. */
+const EMPTY_REJECTING_TYPES = new Set(['Int', 'Float', 'Boolean', 'DateTime', 'Json']);
+
+/**
+ * `@IsNotEmpty()` for non-nullable fields. On optional fields `@IsOptional()` skips null and undefined,
+ * so it only adds the `''` check, which lists, nested objects and the types above already make.
+ */
+function needsIsNotEmpty(field: Field): boolean {
+    if (field.isNullable) return false;
+    const optional = field.isList || !field.isRequired;
+    if (!optional) return true;
+    return !(field.isList || field.kind === 'object' || (field.kind === 'scalar' && EMPTY_REJECTING_TYPES.has(field.type)));
+}
+
 export abstract class BaseGenerator {
     protected options: GeneratorOptions;
     protected config: GeneratorConfig;
@@ -483,7 +497,7 @@ export abstract class BaseGenerator {
             const deferredValidators = new Set<string>();
             model.fields.forEach((field: Field) => {
                 if (!field.isRequired) addValidator('IsOptional');
-                if (!field.isNullable) addValidator('IsNotEmpty');
+                if (needsIsNotEmpty(field)) addValidator('IsNotEmpty');
                 if (field.isList) addValidator('IsArray');
                 switch (field.type) {
                     case 'String':
@@ -715,7 +729,7 @@ export abstract class BaseGenerator {
                 }
                 if (this.config.outputType === 'class' && classValidator) {
                     if (field.isList || !field.isRequired) decorators.push('@IsOptional()');
-                    if (!field.isNullable) decorators.push('@IsNotEmpty()');
+                    if (needsIsNotEmpty(field)) decorators.push('@IsNotEmpty()');
                     if (field.isList) decorators.push('@IsArray()');
                     switch (field.type) {
                         case 'String':

@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.3.5] - 2026-12-15
+
+### Changed
+
+- Class mode: optional fields drop `@IsNotEmpty()` when another validator already rejects an empty string (lists, nested objects, `Int`, `Float`, `Boolean`, `DateTime`, `Json`). With `@IsOptional()` it only added that check. Optional `String`, enum, `Decimal`, `BigInt` and `Bytes` fields keep it.
+- Docs: Getting started shows a generated class-mode DTO; configuration, config file and manifest share one page; "Extra features" is now "Extending the output".
+
 ### Fixed
 
 - Docs: `classValidator`, `swaggerDocs` and `reExport` default to `"false"`; the configuration table listed `"true"`. The README quickstart sets all three.

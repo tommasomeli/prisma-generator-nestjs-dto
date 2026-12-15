@@ -35,14 +35,12 @@ export class UpdatePostDto {
 
 	@ApiProperty({ type: () => User, required: false })
 	@IsOptional()
-	@IsNotEmpty()
 	@ValidateNested()
 	@Type(() => User)
 	 author?: User;
 
 	@ApiProperty({ type: () => Date, required: false, format: 'date-time' })
 	@IsOptional()
-	@IsNotEmpty()
 	@IsDateString()
 	 createdAt?: Date;
 }

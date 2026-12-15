@@ -34,7 +34,6 @@ export class CreateUserDto {
 
 	@ApiProperty({ type: () => Date, required: false, format: 'date-time' })
 	@IsOptional()
-	@IsNotEmpty()
 	@IsDateString()
 	 createdAt?: Date;
 }

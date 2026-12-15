@@ -41,7 +41,6 @@ export class UpdateUserDto {
 
 	@ApiProperty({ type: () => Date, required: false, format: 'date-time' })
 	@IsOptional()
-	@IsNotEmpty()
 	@IsDateString()
 	 createdAt?: Date;
 }

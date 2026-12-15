@@ -33,7 +33,6 @@ export class CreatePostDto {
 
 	@ApiProperty({ type: () => Date, required: false, format: 'date-time' })
 	@IsOptional()
-	@IsNotEmpty()
 	@IsDateString()
 	 createdAt?: Date;
 }
