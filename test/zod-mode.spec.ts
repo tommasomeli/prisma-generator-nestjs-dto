@@ -176,6 +176,44 @@ describe('Zod mode: Create / Update / Entity schemas', () => {
         expect(create.content).toContain('get owner() {\n        return AssetSchema.nullish();\n    }');
     });
 
+    it('validates native Uuid columns and relation ids, letting explicit annotations win', async () => {
+        const uuid = { type: 'String', nativeType: ['Uuid', []] as [string, string[]] };
+        const models: Models = [
+            { name: 'Team', fields: [{ name: 'id', ...uuid, isId: true }] },
+            {
+                name: 'Doc',
+                fields: [
+                    { name: 'id', ...uuid, isId: true, hasDefaultValue: true, default: { name: 'uuid', args: [7] } },
+                    { name: 'ref', ...uuid },
+                    { name: 'parentRef', ...uuid, isRequired: false },
+                    { name: 'refs', ...uuid, isList: true },
+                    { name: 'strict', ...uuid, documentation: "@IsUUID('4')" },
+                    { name: 'loose', ...uuid, documentation: '@DtoOverrideType(string)' },
+                    { name: 'teamId', ...uuid },
+                    { name: 'team', type: 'Team', kind: 'object', relationFromFields: ['teamId'] }
+                ]
+            }
+        ];
+        const properties = (content: string) => /z\.object\(\{\n([\s\S]*?)\n\}\)/.exec(content)![1].split(',\n').map((line) => line.trim());
+        const team = 'z.union([z.guid(), z.looseObject({ id: z.guid().optional() })])';
+        const docs = async (Generator: Parameters<typeof render>[0]) => (await new Generator(zodOptions(models)).generate()).find((file) => /\bdoc\b/.test(file.path))!.content;
+        expect(properties(await docs(CreateZodGenerator))).toEqual([
+            'ref: z.guid()',
+            'parentRef: z.guid().nullish()',
+            'refs: z.array(z.guid()).nullish()',
+            "strict: z.uuid({ version: 'v4' })",
+            'loose: z.string().min(1)',
+            `team: ${team}`
+        ]);
+        const update = await docs(UpdateZodGenerator);
+        expect(update).toContain('    id: z.guid(),');
+        expect(update).toContain(`team: ${team}.optional()`);
+        const entity = await docs(EntityZodGenerator);
+        expect(entity).toContain('    id: z.guid(),');
+        expect(entity).toContain('    refs: z.array(z.guid()).nullish(),');
+        expect(entity).toContain('    teamId: z.guid(),');
+    });
+
     it('omits .meta ids when zodMeta is false', async () => {
         const { content } = await render(EntityZodGenerator, [{ name: 'A', fields: [{ name: 'id', type: 'Int', isId: true }] }], { zodMeta: 'false' });
         expect(content).toContain('export const ASchema = z.object({\n    id: z.int()\n});');

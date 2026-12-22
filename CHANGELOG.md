@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+### Changed
+
+- **Breaking**: Zod mode validates native UUID columns (`@db.Uuid`, Prisma 8 `Uuid`) with `z.guid()` in the entity, Create and Update schemas, lists and relation references (`{ id }`) included. A malformed id, an empty string or a UUID without hyphens now fails validation before it reaches the database. UUIDv7 and every UUID PostgreSQL returns pass, and OpenAPI gets `format: uuid`. `@IsUUID(...)`, `@DtoOverrideType(...)` and `@ZodOverride(...)` on the field take precedence.
+
 ## [0.3.6] - 2026-12-15
 
 ### Added

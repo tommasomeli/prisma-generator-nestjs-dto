@@ -23,7 +23,7 @@ export type ZodEnum = {
 type Built = { code: string; type: string | null };
 
 /** Resolved base schema of a field before validators and presence modifiers. */
-type BaseSchema = { built: Built; baseKind: ZodBaseKind; isRef: boolean };
+type BaseSchema = { built: Built; baseKind: ZodBaseKind; isRef: boolean; hasFormat?: boolean };
 
 /** Per-file accumulator of generated-module imports (absolute file path -> named symbols). */
 type RenderState = { file: string; imports: Map<string, Set<string>> };
@@ -247,7 +247,7 @@ export abstract class ZodBaseGenerator extends BaseGenerator {
             const element = [...translated.element];
             const maxLength = this.nativeLength(field);
             if (base.baseKind === 'string' && maxLength && !translated.hasMax) element.push(`.max(${maxLength})`);
-            if (base.baseKind === 'string' && !field.isNullable && !translated.hasMin && !translated.base) element.push('.min(1)');
+            if (base.baseKind === 'string' && !field.isNullable && !translated.hasMin && !translated.base && !base.hasFormat) element.push('.min(1)');
             if (translated.base || element.length) built = { code: `${translated.base ?? built.code}${element.join('')}`, type: null };
             arrayChains = translated.array;
             forceOptional = translated.optional;
@@ -372,6 +372,16 @@ export abstract class ZodBaseGenerator extends BaseGenerator {
         }
     }
 
+    /**
+     * Scalar schema of a field, refined by its native type: a `Uuid` column becomes `z.guid()`. PostgreSQL stores any
+     * 128-bit value, and `z.uuid()` would reject the ones without an RFC 9562 version and variant.
+     */
+    private fieldScalarSchema(field: Field, state: RenderState): { code: string; baseKind: ZodBaseKind; hasFormat: boolean } {
+        const scalar = this.scalarSchema(field.type, state);
+        const isUuid = scalar.baseKind === 'string' && field.nativeType?.[0] === 'Uuid';
+        return isUuid ? { ...scalar, code: 'z.guid()', hasFormat: true } : { ...scalar, hasFormat: false };
+    }
+
     /** Resolves the base schema from the Prisma field kind (enum, relation, scalar). */
     private resolveBase(field: Field, state: RenderState): BaseSchema {
         const enumDef = this.getEnums().find((e) => e.name === field.type);
@@ -400,12 +410,12 @@ export abstract class ZodBaseGenerator extends BaseGenerator {
             }
             const ids = related.fields.filter((f) => f.isId);
             if (ids.length !== 1 || ids[0].kind === 'object') return { built: { code: 'z.looseObject({})', type: null }, baseKind: 'other', isRef: false };
-            const pk = this.scalarSchema(ids[0].type, state).code;
+            const pk = this.fieldScalarSchema(ids[0], state).code;
             return { built: { code: `z.union([${pk}, z.looseObject({ ${ids[0].name}: ${pk}.optional() })])`, type: null }, baseKind: 'other', isRef: false };
         }
         if (field.kind === 'unsupported') return { built: { code: 'z.unknown()', type: null }, baseKind: 'other', isRef: false };
-        const scalar = this.scalarSchema(field.type, state);
-        return { built: { code: scalar.code, type: null }, baseKind: scalar.baseKind, isRef: false };
+        const scalar = this.fieldScalarSchema(field, state);
+        return { built: { code: scalar.code, type: null }, baseKind: scalar.baseKind, isRef: false, hasFormat: scalar.hasFormat };
     }
 
     /**

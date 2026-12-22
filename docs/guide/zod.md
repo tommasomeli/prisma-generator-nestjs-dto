@@ -198,6 +198,7 @@ Which fields appear in each schema, and whether they are optional / nullable, mi
 - **Defaults**: literal Prisma defaults (`@default(false)`, enum values, numbers, strings, `[]`, JSON) become `.default(...)` in the Create schema only. Function defaults (`now()`, `uuid()`, `autoincrement()`, ...) just make the field optional. The Update schema never applies defaults, so a partial update cannot silently reset a column. Class mode follows the same rules: fields with a Prisma default are optional in `Create*Dto` (literal defaults become property initializers and Swagger `default`s) and `Update*Dto` carries no defaults.
 - **Non-empty strings**: required, non-nullable `String` fields get `.min(1)` in Create/Update, mirroring the `@IsNotEmpty()` that class mode adds.
 - **`@db.VarChar(n)` / `@db.Char(n)`**: `.max(n)` in Create/Update, unless an annotation already sets a max length.
+- **`@db.Uuid`** (Prisma 8 `Uuid`): `z.guid()` in every schema, on lists, foreign keys and the id of a relation reference too. It accepts every hyphenated UUID PostgreSQL returns, UUIDv7 included, and renders as `format: uuid` in OpenAPI. `@IsUUID('4')` on the field narrows Create/Update to one version, and `@DtoOverrideType(string)` or `@ZodOverride(...)` replaces the check.
 - **`@DtoReadOnly`**: left out of `Create<Model>Schema` and `Update<Model>Schema`, so no write route accepts it; `.readonly()` (OpenAPI `readOnly: true`) in the entity schema, like the `readonly` modifier of class mode.
 - **`@ignore`d fields** read through `schemaDir` are included exactly as in class mode.
 - **Relations**: entity schemas reference the related entity schema through a getter (`get avatar() { return MediaSchema.nullish(); }`) with an explicit return type, so recursive and cross-file cycles work with both TypeScript inference and `z.toJSONSchema`. Create/Update schemas accept the related primary key or an object with an optional primary key (`5`, `{ id: 5 }`, extra keys pass through for nested writes). Class mode types these as the related entity but never validates them; this keeps the payloads that worked before while staying non-recursive.
@@ -205,7 +206,7 @@ Which fields appear in each schema, and whether they are optional / nullable, mi
 
 | Prisma scalar | Create / Update | Entity | Notes |
 | ------------- | --------------- | ------ | ----- |
-| `String` | `z.string()` | `z.string()` | |
+| `String` | `z.string()` | `z.string()` | `z.guid()` on `@db.Uuid` columns |
 | `Int` | `z.int()` | `z.int()` | safe integer range |
 | `Float` | `z.number()` | `z.number()` | |
 | `Decimal` | `z.number()` | `DecimalEntitySchema` (Decimal.js -> number) | override with `extraScalars` |
